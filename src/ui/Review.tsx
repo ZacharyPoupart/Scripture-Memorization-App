@@ -168,7 +168,9 @@ export function Review({ route }: { route: Route }) {
   const finished = ended || idx >= queue.length;
   const verse = !finished ? data.verses[queue[idx]] : undefined;
   const close = () => {
-    if (queue.length > 1 && tally.counted + tally.practice > 0) {
+    // anything reviewed: the summary, with the session's coins, comes on closing (v1.87.3: also for a single verse, since the coins
+    // are only counted there)
+    if (tally.counted + tally.practice > 0) {
       clearTimeout(advanceTimer.current);
       setEnded(true);
     } else back('/');
@@ -192,9 +194,8 @@ export function Review({ route }: { route: Route }) {
     // a verse that took many tries in a pile that allows no slips is offered more frequent practice; wait for the answer
     const offer = r.counted && r.levelUps.length === 0 ? easierPile(verse.pile, restarts) : null;
     setEasier(offer);
-    // long enough for the coins to finish counting (a tap moves on at once)
-    const hold = r.seeds > 0 && settings.avatarOn ? (r.multiplier > 1 ? 5200 : 2400) : 1100;
-    if (!offer) advanceTimer.current = setTimeout(next, hold);
+    // the coins wait for the summary at the end (v1.87.3, owner-requested), so the card only holds a moment (a tap moves on at once)
+    if (!offer) advanceTimer.current = setTimeout(next, 1100);
   };
 
   const moveDown = (to: Pile) => {
@@ -309,9 +310,6 @@ export function Review({ route }: { route: Route }) {
             )}
             <ResultProgress verse={verse} data={data} />
             {result.levelUps.length > 0 && <p>Level up! Now in {PILE_INFO[result.levelUps[result.levelUps.length - 1].to].label}.</p>}
-            {result.seeds > 0 && settings.avatarOn && (
-              <CoinCount key={`${idx}-${attempt}`} base={result.base} total={result.seeds} multiplier={result.multiplier} testid="seeds-gain" />
-            )}
             {result.todayComplete && <p class="status-ready">That’s everything for today.</p>}
             {easier && (
               <div class="stack mt-4" data-testid="easier-suggestion" onClick={(e) => e.stopPropagation()}>

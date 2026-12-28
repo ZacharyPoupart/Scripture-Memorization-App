@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CLASSIC_ORDER, cueFor, describeOrder, firstWords, normalizeOrder, planFor, PRESETS, presetOf, sequenceOf } from '../../src/core/practice.ts';
+import { CLASSIC_ORDER, cueFor, describeOrder, firstWords, normalizeOrder, planFor, PRESETS, presetOf, sequenceOf, type PracticeOrder } from '../../src/core/practice.ts';
 
 describe('practice order', () => {
   it('the classic order is what the app always did: citation, then topic, after the verse', () => {
@@ -7,8 +7,9 @@ describe('practice order', () => {
     expect(describeOrder(CLASSIC_ORDER)).toBe('Verse → Citation → Topic');
   });
 
-  it('the Navigators sandwich is topic, citation, verse, citation', () => {
-    const sandwich = PRESETS.find((p) => p.id === 'sandwich')!;
+  it('the Navigators sandwich is topic, citation, verse, citation (no longer a preset since v1.87.3, still possible with the switches)', () => {
+    expect(PRESETS.map((p) => p.id)).toEqual(['classic', 'citation-first', 'verse-only']);
+    const sandwich = { order: { before: ['topic', 'citation'], after: ['citation'] } as PracticeOrder };
     expect(sequenceOf(sandwich.order)).toEqual(['topic', 'citation', 'verse', 'citation']);
     expect(describeOrder(sandwich.order)).toBe('Topic → Citation → Verse → Citation');
   });
@@ -23,7 +24,7 @@ describe('practice order', () => {
   });
 
   it('a topic is only asked when the verse has one', () => {
-    const sandwich = PRESETS.find((p) => p.id === 'sandwich')!.order;
+    const sandwich: PracticeOrder = { before: ['topic', 'citation'], after: ['citation'] };
     expect(planFor(sandwich, { topic: 'Christ the Center' })).toEqual({ before: ['topic', 'citation'], after: ['citation'] });
     expect(planFor(sandwich, { topic: '' })).toEqual({ before: ['citation'], after: ['citation'] });
     expect(planFor(CLASSIC_ORDER, { topic: '' })).toEqual({ before: [], after: ['citation'] });

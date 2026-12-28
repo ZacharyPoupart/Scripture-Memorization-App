@@ -19,8 +19,8 @@ test('reviewing a whole pile flows verse to verse and updates the schedule', asy
     await expect(page.getByTestId('review').locator('.sub')).toHaveText(`Verse ${i + 1} of 3`);
     await finishFlashcard(page);
     await expect(page.getByTestId('verse-result')).toBeVisible();
-    // the coins count after every review, and the run's total comes again at the end
-    await expect(page.getByTestId('seeds-gain')).toBeVisible();
+    // the coins wait for the end (v1.87.3): none on the card, the run's total on the summary
+    await expect(page.getByTestId('seeds-gain')).toHaveCount(0);
     await expect(page.getByTestId('daily-count')).toContainText('1 of 3 today');
     // flows on by itself
   }

@@ -118,6 +118,7 @@ test('Today: tap a verse in the list to practice just that one, whether it is re
   await finishFlashcard(page);
   await expect(page.getByTestId('verse-result')).toBeVisible();
   await page.getByTestId('close-review').click();
+  await page.getByTestId('session-done').click(); // the coins wait for the summary (v1.87.3)
   // it is now waiting for the next review, but can still be practiced
   await expect(page.getByTestId('today-list')).toContainText('in ');
   await page.getByTestId('today-verse').first().click();

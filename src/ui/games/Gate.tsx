@@ -2,6 +2,7 @@
 // The rules are the simulation in core/gate.ts; this draws it every frame and adds the juice (ui/games/juice.tsx).
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { isComboTier } from '../../core/games.ts';
+import { gapAfter } from '../../core/text.ts';
 import { GATE_HEARTS, gateStep, gateTap, newGate, type GateEvent } from '../../core/gate.ts';
 import { feedback } from '../../services/feedback.ts';
 import { AvatarFigure, type KnightPose } from '../AvatarFigure.tsx';
@@ -189,7 +190,7 @@ export function Gate({ verse, seed, look, backdrop, onDone }: GameProps) {
         <p class="verse-text duel-text" data-testid="gate-text">
           {s.words.map((w, i) => (
             <span key={i}>
-              <span class={`w ${i < s.next ? (shown.includes(i) ? 'missed' : 'ok') : i === s.next ? 'cur gap' : 'gap'} ${i === s.next - 1 ? 'fresh' : ''}`}>{i < s.next ? w.raw : ' '.repeat(Math.max(3, Math.min(8, w.raw.length)))}</span>{' '}
+              <span class={`w ${i < s.next ? (shown.includes(i) ? 'missed' : 'ok') : i === s.next ? 'cur gap' : 'gap'} ${i === s.next - 1 ? 'fresh' : ''}`}>{i < s.next ? w.raw : ' '.repeat(Math.max(3, Math.min(8, w.raw.length)))}</span>{gapAfter(w)}
             </span>
           ))}
         </p>

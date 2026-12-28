@@ -3,7 +3,7 @@
 // recorded through the same `completeReview` as any other review type (see ui/games/Play.tsx); nothing else is saved.
 import { makeRng, mistakesAllowed, shuffle } from './quiz.ts';
 import type { Pile } from './types.ts';
-import { tokenize, type Word } from './text.ts';
+import { joinWords, tokenize, type Word } from './text.ts';
 
 export type GameId = 'gate' | 'burrows' | 'duel' | 'bridge';
 /**
@@ -141,6 +141,8 @@ export interface Plank {
   /** Its place in the verse, 0 first. */
   order: number;
   text: string;
+  /** No space after this plank: its last word runs into the next with a dash ("life—and", v1.87.3). */
+  tight?: true;
 }
 
 /** The verse cut into short phrases (about `size` words, never a lone word left at the end). */
@@ -149,8 +151,16 @@ export function planks(text: string, size = 3): Plank[] {
   const out: Plank[] = [];
   for (let i = 0; i < words.length; i += size) {
     const part = words.slice(i, i + size);
-    if (size > 1 && part.length === 1 && out.length) out[out.length - 1].text += ' ' + part[0].raw;
-    else out.push({ order: out.length, text: part.map((w) => w.raw).join(' ') });
+    if (size > 1 && part.length === 1 && out.length) {
+      const last = out[out.length - 1];
+      last.text += (last.tight ? '' : ' ') + part[0].raw;
+      if (part[0].tight) last.tight = true;
+      else delete last.tight;
+    } else {
+      const plank: Plank = { order: out.length, text: joinWords(part) };
+      if (part[part.length - 1].tight) plank.tight = true;
+      out.push(plank);
+    }
   }
   return out;
 }

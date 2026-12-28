@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatRef } from '../../core/reference.ts';
+import { gapAfter } from '../../core/text.ts';
 import { topicsOf } from '../../core/organize.ts';
 import { difficultyFor, isCorrectChoice, makeBlanks, makeReferenceSteps, makeRng, makeTopicStep, type ChoiceStep } from '../../core/quiz.ts';
 import { useApp } from '../../store.ts';
@@ -102,7 +103,7 @@ export function Blanks({ verse, onMistake, onDone, mistakes, after }: ModeProps)
         <p class="verse-text" data-testid="blank-text">
           {words.map((w, i) => {
             const bi = blankAt.get(i);
-            const sep = i < words.length - 1 ? ' ' : '';
+            const sep = i < words.length - 1 ? gapAfter(w) : '';
             if (bi === undefined) return <span key={i}>{w.raw}{sep}</span>;
             const b = blanks[bi];
             // keep any punctuation that was attached to the word

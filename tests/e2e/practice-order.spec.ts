@@ -25,6 +25,16 @@ async function choosePreset(page: Page, id: string) {
   await saved(page);
 }
 
+/** Topic, citation, verse, citation: no longer a preset (v1.87.3), set with the switches from the classic order. */
+async function chooseSandwichOrder(page: Page) {
+  await page.goto('/#/settings');
+  await page.getByTestId('practice-before-topic').click();
+  await page.getByTestId('practice-before-citation').click();
+  await page.getByTestId('practice-after-topic').click();
+  await expect(page.getByTestId('practice-preview')).toHaveText('Topic → Citation → Verse → Citation');
+  await saved(page);
+}
+
 async function startReview(page: Page, mode: string, card = 'John 3:16') {
   await page.goto('/#/pile/daily');
   await page.getByTestId('verse-card').filter({ hasText: card }).first().click();
@@ -52,7 +62,10 @@ test.describe('practice order: settings', () => {
   test('presets and toggles change the order, and it is remembered', async ({ page }) => {
     await page.goto('/#/settings');
     await expect(page.getByTestId('practice-preview')).toHaveText('Verse → Citation → Topic'); // the classic order is the default
-    await page.getByTestId('practice-preset-sandwich').click();
+    await expect(page.getByTestId('practice-preset-sandwich')).toHaveCount(0); // removed as a preset (v1.87.3)
+    await page.getByTestId('practice-before-topic').click();
+    await page.getByTestId('practice-before-citation').click();
+    await page.getByTestId('practice-after-topic').click();
     await expect(page.getByTestId('practice-preview')).toHaveText('Topic → Citation → Verse → Citation');
     await page.getByTestId('practice-after-citation').click(); // turn the closing citation off
     await expect(page.getByTestId('practice-preview')).toHaveText('Topic → Citation → Verse');
@@ -67,9 +80,9 @@ test.describe('practice order: settings', () => {
   });
 });
 
-test.describe('practice order: the sandwich (topic, citation, verse, citation)', () => {
+test.describe('practice order: the sandwich (topic, citation, verse, citation), set with the switches', () => {
   test.beforeEach(async ({ page }) => {
-    await choosePreset(page, 'sandwich');
+    await chooseSandwichOrder(page);
   });
 
   test('fill in the blank: topic and citation first, then the words, then the citation again', async ({ page }) => {

@@ -5,6 +5,18 @@ Add notes for the next release under **Unreleased**; `npm run release -- patch|m
 
 ## [Unreleased]
 
+## [1.87.3] - 2026-12-28
+
+### Changed
+- A review session saves its coins for the end: the result card after each verse no longer counts coins, and the session's total counts up on the summary, which also shows when you close a session with the × (even after a single verse).
+- The line after a counted review "Well struck." is now "Well done, faithful one."
+- Settings: the Sandwich practice order preset is gone. The switches below it still set the order of questions.
+
+### Fixed
+- A dash between two words with no space ("life—and") makes them two words in every review type and game, shown as written.
+- Type it out: the ":" in the reference fills itself in once the chapter is typed (the number keypad has no colon), and the "-" once the first verse of a range is typed. Typing them anyway is fine.
+- Type it out: tapping the topic puts the keyboard away.
+
 ## [1.87.2] - 2026-11-25
 
 ### Fixed

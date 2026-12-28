@@ -8,6 +8,8 @@ export interface Word {
   key: string;
   /** First letter/digit, lower-case: "w" */
   first: string;
+  /** No space after this word: it ends in a dash that runs straight into the next word ("life—and", v1.87.3). */
+  tight?: true;
 }
 
 const strip = (s: string) =>
@@ -19,19 +21,64 @@ const strip = (s: string) =>
 
 export const normalizeWord = strip;
 
-/** Split on whitespace; pieces with no letters/digits (a lone dash, quote…) attach to the previous word. */
+const HAS_WORD = /[\p{L}\p{N}]/u;
+
+/**
+ * Cut a piece of text at every dash that joins two words with no space ("life—and", "said–but", "life--and"): an em dash, an en
+ * dash or a double hyphen, with letters or digits on both sides (v1.87.3, owner-requested: "if a verse ever has an em dash between
+ * two words make sure it is treated as separate words"). The dash stays on the first word ("life—" and "and"). A single hyphen
+ * ("well-being") is part of the word. No lookbehind, so older iPhones can read it.
+ */
+function splitAtDashes(part: string): string[] {
+  const out: string[] = [];
+  let start = 0;
+  for (let i = 0; i < part.length; i++) {
+    const c = part[i];
+    let len = 0;
+    if (c === '—' || c === '–') len = 1;
+    else if (c === '-' && part[i + 1] === '-') len = 2;
+    if (!len) continue;
+    while (part[i + len] === '—' || part[i + len] === '–' || part[i + len] === '-') len++; // a run of dashes is one break
+    const end = i + len;
+    if (HAS_WORD.test(part.slice(start, i)) && HAS_WORD.test(part.slice(end))) {
+      out.push(part.slice(start, end));
+      start = end;
+    }
+    i = end - 1;
+  }
+  out.push(part.slice(start));
+  return out;
+}
+
+/**
+ * Split on whitespace, and at a dash that joins two words (`splitAtDashes`, marked `tight` so it is shown without a space); pieces
+ * with no letters/digits (a lone dash, quote…) attach to the previous word.
+ */
 export function tokenize(text: string): Word[] {
   const words: Word[] = [];
-  for (const part of text.trim().split(/\s+/)) {
-    if (!part) continue;
-    const key = strip(part);
-    if (!key) {
-      if (words.length) words[words.length - 1].raw += ' ' + part;
-      continue;
-    }
-    words.push({ index: words.length, raw: part, key, first: key[0] });
+  for (const spaced of text.trim().split(/\s+/)) {
+    if (!spaced) continue;
+    const pieces = splitAtDashes(spaced);
+    pieces.forEach((part, n) => {
+      const key = strip(part);
+      if (!key) {
+        if (words.length) words[words.length - 1].raw += ' ' + part;
+        return;
+      }
+      const w: Word = { index: words.length, raw: part, key, first: key[0] };
+      if (n < pieces.length - 1) w.tight = true;
+      words.push(w);
+    });
   }
   return words;
+}
+
+/** What goes after a word when the verse is shown: a space, or nothing when a dash joins it to the next word. */
+export const gapAfter = (w: Pick<Word, 'tight'>) => (w.tight ? '' : ' ');
+
+/** The words put back together as the verse reads ("life—and", not "life— and"). */
+export function joinWords(words: readonly Pick<Word, 'raw' | 'tight'>[]): string {
+  return words.map((w, i) => w.raw + (i < words.length - 1 ? gapAfter(w) : '')).join('');
 }
 
 /** Does the typed character match the first letter of the word? (ignores case/accents/punctuation) */

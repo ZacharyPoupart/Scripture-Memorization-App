@@ -22,7 +22,24 @@ test.describe('avatar and seeds', () => {
     await page.getByTestId('verse-card').click();
     await page.getByTestId('review-flashcard').click();
     await finishFlashcard(page);
-    await expect(page.getByTestId('seeds-gain')).toContainText(/\+\d+ coin/);
+    // the coins are kept for the end (v1.87.3): none on the result card, the total on the summary
+    await expect(page.getByTestId('verse-result')).toBeVisible();
+    await expect(page.getByTestId('seeds-gain')).toHaveCount(0);
+    await expect(page.getByTestId('session-seeds')).toContainText(/\+\d+ coin/, { timeout: 6000 });
+  });
+
+  test('closing a session with the × after a review shows the coins earned', async ({ page }) => {
+    await autoDismissMilestones(page);
+    await blockLookups(page);
+    await openApp(page);
+    await addVerse(page, JOHN316);
+    await page.goto('/#/pile/daily');
+    await page.getByTestId('verse-card').click();
+    await page.getByTestId('review-flashcard').click();
+    await finishFlashcard(page);
+    await page.getByTestId('close-review').click();
+    await expect(page.getByTestId('session-summary')).toBeVisible();
+    await expect(page.getByTestId('session-seeds')).toContainText(/\+\d+ coin/);
   });
 
   test('try on, buy, wear, keep after reload and offline', async ({ page, context }) => {

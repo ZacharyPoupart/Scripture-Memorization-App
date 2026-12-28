@@ -8,6 +8,7 @@ import { currentLook, sceneUrl, type Look } from '../../core/avatar.ts';
 import { BRIDGE_FALL_BACK, BRIDGE_FALL_REST_MS, BRIDGE_HEARTS, BRIDGE_PLANK_MS, BRIDGE_START_MS, DUEL_HEARTS, GAMES, INTRO_MS, starBonus, bestKey, duelChargeMs, gameCounts, runGames, duelRight, duelRounds, isComboTier, plankFits, planks, points, recordBest, bank, stars, totalStars, verseStars, type GameId, type Plank } from '../../core/games.ts';
 import { mistakesAllowed } from '../../core/quiz.ts';
 import { formatRef } from '../../core/reference.ts';
+import { gapAfter, joinWords } from '../../core/text.ts';
 import { liveVerses, verseStatus } from '../../core/schedule.ts';
 import { buildTodayQueue, todayOrder } from '../../core/today.ts';
 import { addToTally, campaignPick, emptyTally, nextGame, type CampaignStep, type CampaignTally } from '../../core/campaign.ts';
@@ -751,7 +752,7 @@ function Duel({ verse, seed, look, backdrop, onDone }: GameProps) {
         <p class="verse-text duel-text" data-testid="duel-text">
           {rounds.map((r, i) => (
             <span key={i}>
-              <span class={`w ${i < at ? 'ok' : i === at ? 'cur gap' : 'gap'} ${i === at - 1 ? 'fresh' : ''}`}>{i < at ? r.word.raw : ' '.repeat(Math.max(3, Math.min(8, r.word.raw.length)))}</span>{' '}
+              <span class={`w ${i < at ? 'ok' : i === at ? 'cur gap' : 'gap'} ${i === at - 1 ? 'fresh' : ''}`}>{i < at ? r.word.raw : ' '.repeat(Math.max(3, Math.min(8, r.word.raw.length)))}</span>{gapAfter(r.word)}
             </span>
           ))}
         </p>
@@ -921,10 +922,10 @@ function Bridge({ verse, seed, look, backdrop, onDone }: GameProps) {
           <Fx ref={fxr} />
         </div>
         <p class="verse-text bridge-text" data-testid="bridge-text">
-          {laid === 0 ? <span class="muted">Tap the word that comes first.</span> : all.slice(0, laid - 1).map((p) => p.text).join(' ')}
+          {laid === 0 ? <span class="muted">Tap the word that comes first.</span> : joinWords(all.slice(0, laid - 1).map((p) => ({ raw: p.text, tight: p.tight })))}
           {laid > 0 && (
             <>
-              {laid > 1 ? ' ' : ''}
+              {laid > 1 ? gapAfter(all[laid - 2]) : ''}
               <span class="bridge-fresh" key={laid}>
                 {all[laid - 1].text}
               </span>

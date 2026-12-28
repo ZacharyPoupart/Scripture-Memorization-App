@@ -35,7 +35,6 @@ async function walk(page: Page, until?: string): Promise<string[]> {
       grade: 'grade-good',
       close: 'close-review',
       summary: 'session-done',
-      sandwich: 'practice-preset-sandwich',
     };
     if (act[id]) {
       await expect(page.getByTestId(act[id])).toBeVisible();

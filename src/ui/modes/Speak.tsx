@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { formatRef } from '../../core/reference.ts';
 import { alignSpeech, speechAccuracy, speechPassed, SPEECH_PASS, tokenizeSpeech } from '../../core/speech.ts';
-import { tokenize } from '../../core/text.ts';
+import { gapAfter, tokenize } from '../../core/text.ts';
 import { navigate } from '../../router.ts';
 import { updateSettings, useApp } from '../../store.ts';
 import { keepInView } from '../dom.ts';
@@ -271,7 +271,7 @@ export function Speak({ verse, onMistake, onDone, onRestart, mistakes }: ModePro
               const cur = listening && !finished && i === align.progress;
               return (
                 <span key={i}>
-                  <span class={`w ${r === 'pending' || r === undefined ? 'pending' : r} ${cur ? 'cur' : ''}`}>{w.raw}</span>{' '}
+                  <span class={`w ${r === 'pending' || r === undefined ? 'pending' : r} ${cur ? 'cur' : ''}`}>{w.raw}</span>{gapAfter(w)}
                 </span>
               );
             })}

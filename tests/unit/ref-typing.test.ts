@@ -60,11 +60,32 @@ describe('advanceRef (typing it)', () => {
     expect(r.wrong).toBe(1);
     expect(r.done).toBe(true);
   });
-  it('skipRef moves past a separator together with the character after it, and stops at the end', () => {
+  it('skipRef moves past a missed character, and past a separator that then fills itself in, and stops at the end', () => {
     const t = referenceTokens(john316);
-    expect(skipRef(t, 1)).toBe(2); // chapter digit
+    expect(skipRef(t, 1)).toBe(3); // the chapter digit, and the ":" after it fills itself in
     expect(skipRef(t, 2)).toBe(4); // ':' and the next digit
     expect(skipRef(t, 4)).toBe(5);
     expect(skipRef(t, 5)).toBe(5);
+  });
+});
+
+describe('the ":" and "-" fill themselves in (v1.87.3)', () => {
+  it('typing the chapter puts the ":" in place, and the first verse of a range puts the "-"', () => {
+    const t = referenceTokens(john316);
+    expect(advanceRef(t, 0, 'j').pos).toBe(1);
+    expect(advanceRef(t, 1, '3')).toEqual({ ok: true, pos: 3 }); // "3:" shows; the verse comes next
+    const range = referenceTokens({ ...john316, end: 18 });
+    expect(range.map((x) => x.expect)).toEqual(['j', '3', ':', '1', '6', '-', '1', '8']);
+    expect(advanceRef(range, 4, '6')).toEqual({ ok: true, pos: 6 }); // "3:16-" shows
+  });
+  it('a two-digit chapter fills the ":" only once both digits are typed', () => {
+    const t = referenceTokens({ book: 19, chapter: 23, start: 1, end: 1 });
+    expect(advanceRef(t, 1, '2').pos).toBe(2);
+    expect(advanceRef(t, 2, '3').pos).toBe(4);
+  });
+  it('typing the ":" or "-" anyway is fine and never a slip; a separator too early still is', () => {
+    expect(typeAll(john316, 'j3:16')).toMatchObject({ done: true, wrong: 0 });
+    expect(typeAll({ ...john316, end: 18 }, 'j3:16-18')).toMatchObject({ done: true, wrong: 0 });
+    expect(typeAll({ book: 19, chapter: 23, start: 1, end: 1 }, 'p2:31').wrong).toBeGreaterThan(0); // 23, not 2
   });
 });

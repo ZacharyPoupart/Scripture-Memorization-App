@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'preact/hooks';
 import { formatRef } from '../../core/reference.ts';
-import { revealGroups, tokenize, type RevealStep } from '../../core/text.ts';
+import { gapAfter, revealGroups, tokenize, type RevealStep } from '../../core/text.ts';
 import { feedback } from '../../services/feedback.ts';
 import { Dock, type ModeProps } from './shared.tsx';
 
@@ -71,7 +71,7 @@ export function Flashcard({ verse, onDone, onRestart }: ModeProps) {
             <div class="verse-text reveal-text" data-testid="card-gradual" onClick={revealNext} role="button" tabIndex={-1} aria-label={`Tap to uncover the next ${step}`}>
               {words.map((w) => (
                 <span key={w.index} data-w={w.index} class={w.index < wordsShown ? 'rw on' : 'rw'} aria-hidden={w.index < wordsShown ? undefined : 'true'}>
-                  {w.raw}{' '}
+                  {w.raw}{gapAfter(w)}
                 </span>
               ))}
             </div>
