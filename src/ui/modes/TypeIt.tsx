@@ -3,7 +3,7 @@ import { primeKeyboard } from '../keyboard.ts';
 import { topicsOf } from '../../core/organize.ts';
 import { formatRef } from '../../core/reference.ts';
 import { advanceRef, difficultyFor, makeRng, makeTopicStep, referenceTokens, skipRef } from '../../core/quiz.ts';
-import { matchesFirstLetter, tokenize } from '../../core/text.ts';
+import { gapAfter, matchesFirstLetter, tokenize } from '../../core/text.ts';
 import { feedback } from '../../services/feedback.ts';
 import { useApp } from '../../store.ts';
 import { keepInView, useShake } from '../dom.ts';
@@ -75,7 +75,7 @@ export function TypeIt({ verse, onMistake, onDone, mistakes, after }: ModeProps)
           shake();
           if (onMistake()) return;
           const to = skipRef(refTokens, rposRef.current);
-          setMissedRef((m) => [...m, ...Array.from({ length: to - rposRef.current }, (_, i) => rposRef.current + i)]);
+          setMissedRef((m) => [...m, ...Array.from({ length: to - rposRef.current }, (_, i) => rposRef.current + i).filter((i) => refTokens[i].kind !== 'sep')]);
           moveRef(to);
         }
         continue;
@@ -135,7 +135,7 @@ export function TypeIt({ verse, onMistake, onDone, mistakes, after }: ModeProps)
     if (posRef.current >= words.length) {
       if (rposRef.current >= refTokens.length) return;
       const to = skipRef(refTokens, rposRef.current);
-      setMissedRef((m) => [...m, ...Array.from({ length: to - rposRef.current }, (_, i) => rposRef.current + i)]);
+      setMissedRef((m) => [...m, ...Array.from({ length: to - rposRef.current }, (_, i) => rposRef.current + i).filter((i) => refTokens[i].kind !== 'sep')]);
       moveRef(to);
       onMistake();
       return;
@@ -162,7 +162,7 @@ export function TypeIt({ verse, onMistake, onDone, mistakes, after }: ModeProps)
             <span key={i}>
               <span class={`w ${i >= pos ? 'hidden' : ''} ${i === pos ? 'cur' : ''} ${missed.includes(i) ? 'missed' : ''}`} data-testid={i < pos ? 'revealed' : undefined}>
                 {w.raw}
-              </span>{' '}
+              </span>{gapAfter(w)}
             </span>
           ))}
         </p>
@@ -186,7 +186,10 @@ export function TypeIt({ verse, onMistake, onDone, mistakes, after }: ModeProps)
                 class="option"
                 disabled={wrongTopics.includes(o) || (typedShown !== '' && !o.toLowerCase().startsWith(typedShown))}
                 onPointerDown={(e) => e.preventDefault()}
-                onClick={() => chooseTopic(o)}
+                onClick={() => {
+                  input.current?.blur(); // tapping a topic puts the keyboard away (v1.87.3, owner-requested)
+                  chooseTopic(o);
+                }}
                 data-testid="topic-option"
               >
                 {o}

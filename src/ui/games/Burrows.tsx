@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { BURROWS, BURROW_HEARTS, burrowsNeeds, burrowsStep, burrowsTap, newBurrows, type BurrowsEvent, type Mole } from '../../core/burrows.ts';
 import { isComboTier } from '../../core/games.ts';
+import { gapAfter } from '../../core/text.ts';
 import { feedback } from '../../services/feedback.ts';
 import { AvatarFigure, type KnightPose } from '../AvatarFigure.tsx';
 import { DUST, flyWord, Fx, gapIn, GOO, keepInView, pointIn, punch, shake, slashWave, SPARKS, type FxHandle, useHitStop } from './juice.tsx';
@@ -149,7 +150,7 @@ export function Burrows({ verse, seed, look, backdrop, onDone }: GameProps) {
       <p class="verse-text duel-text" data-testid="burrows-text">
         {s.words.map((w, i) => (
           <span key={i}>
-            <span class={`w ${i < s.next ? (shown.includes(i) ? 'missed' : 'ok') : i === s.next ? 'cur gap' : 'gap'} ${i === s.next - 1 ? 'fresh' : ''}`}>{i < s.next ? w.raw : ' '.repeat(Math.max(3, Math.min(8, w.raw.length)))}</span>{' '}
+            <span class={`w ${i < s.next ? (shown.includes(i) ? 'missed' : 'ok') : i === s.next ? 'cur gap' : 'gap'} ${i === s.next - 1 ? 'fresh' : ''}`}>{i < s.next ? w.raw : ' '.repeat(Math.max(3, Math.min(8, w.raw.length)))}</span>{gapAfter(w)}
           </span>
         ))}
       </p>

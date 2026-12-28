@@ -1,6 +1,7 @@
 // How a practice is ordered. Beside the verse itself, a practice can ask for the topic and the citation (the reference),
 // before the verse, after it, or both: the Navigators' Topical Memory System says "topic, reference, verse, reference"
 // (a sandwich). This is only the order of questions; counting mistakes and the other rules are unchanged.
+import { joinWords, tokenize } from './text.ts';
 import type { Verse } from './types.ts';
 
 export type PracticePart = 'topic' | 'citation';
@@ -22,9 +23,10 @@ export interface PracticePreset {
   order: PracticeOrder;
 }
 
+/** The quick choices in Settings. The Sandwich preset (topic, citation, verse, citation) was removed in v1.87.3 at the owner's request;
+ * that order can still be set with the switches, and a saved one is kept. */
 export const PRESETS: PracticePreset[] = [
   { id: 'classic', label: 'Classic', hint: 'Verse, then citation, then topic', order: CLASSIC_ORDER },
-  { id: 'sandwich', label: 'Sandwich', hint: 'Topic, citation, verse, citation (as in the Topical Memory System)', order: { before: ['topic', 'citation'], after: ['citation'] } },
   { id: 'citation-first', label: 'Citation first', hint: 'Citation, then verse', order: { before: ['citation'], after: [] } },
   { id: 'verse-only', label: 'Verse only', hint: 'No questions beyond the verse', order: { before: [], after: [] } },
 ];
@@ -82,6 +84,6 @@ export function cueFor(before: PracticePart[], verse: Pick<Verse, 'topic'>): Cue
 
 /** The first few words, the cue for a verse with no topic ("For God so loved the…"). */
 export function firstWords(text: string, n = 5): string {
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  return words.length <= n ? words.join(' ') : `${words.slice(0, n).join(' ')}…`;
+  const words = tokenize(text); // "life—and" is two words (v1.87.3)
+  return words.length <= n ? joinWords(words) : `${joinWords(words.slice(0, n))}…`;
 }

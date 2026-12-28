@@ -269,21 +269,34 @@ const strip = (c: string) => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerC
 const SEPARATORS = ':.-–—,;';
 const matches = (t: RefToken, ch: string) => strip(ch) === t.expect;
 
-/** Feed one typed character. Separators are optional: typing the next digit straight away is fine. */
+/**
+ * Once the number before a ":" or "-" is complete, the separator fills itself in (v1.87.3, owner-requested: type "3" and "3:"
+ * shows, ready for the verse), so the place to type is never a separator.
+ */
+const fillSeparators = (tokens: RefToken[], pos: number) => {
+  while (pos > 0 && tokens[pos]?.kind === 'sep') pos++;
+  return pos;
+};
+
+/**
+ * Feed one typed character. The ":" and "-" fill themselves in, so the player never has to type them; typing one anyway, right
+ * after it filled itself in, is ignored rather than counted as a slip.
+ */
 export function advanceRef(tokens: RefToken[], pos: number, ch: string): { ok: boolean; pos: number } {
   const t = tokens[pos];
   if (!t) return { ok: false, pos };
+  if (t.kind !== 'sep' && SEPARATORS.includes(ch) && tokens[pos - 1]?.kind === 'sep') return { ok: true, pos };
   if (t.kind === 'sep') {
-    if (SEPARATORS.includes(ch)) return { ok: true, pos: pos + 1 };
+    if (SEPARATORS.includes(ch)) return { ok: true, pos: fillSeparators(tokens, pos + 1) };
     const next = tokens[pos + 1];
-    if (next && matches(next, ch)) return { ok: true, pos: pos + 2 };
+    if (next && matches(next, ch)) return { ok: true, pos: fillSeparators(tokens, pos + 2) };
     return { ok: false, pos };
   }
-  return matches(t, ch) ? { ok: true, pos: pos + 1 } : { ok: false, pos };
+  return matches(t, ch) ? { ok: true, pos: fillSeparators(tokens, pos + 1) } : { ok: false, pos };
 }
 
-/** After a wrong character (or "Reveal"): show the missed character and move on (a separator goes with the character after it). */
+/** After a wrong character (or "Reveal"): show the missed character and move on (past a separator that then fills itself in). */
 export function skipRef(tokens: RefToken[], pos: number): number {
   if (pos >= tokens.length) return pos;
-  return Math.min(tokens.length, tokens[pos].kind === 'sep' ? pos + 2 : pos + 1);
+  return Math.min(tokens.length, fillSeparators(tokens, tokens[pos].kind === 'sep' ? pos + 2 : pos + 1));
 }

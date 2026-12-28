@@ -29,5 +29,5 @@ export function streakMilestoneText(count: number): { title: string; body: strin
 }
 
 /** Gentle, never guilt-based copy for finishing a review (rotates, deterministic from a counter). */
-const DONE_LINES = ['Well struck.', 'That one is a little more yours now.', 'Steady and sure.', 'Your sword is sharper.', 'Another lesson learned.'];
+const DONE_LINES = ['Well done, faithful one.', 'That one is a little more yours now.', 'Steady and sure.', 'Your sword is sharper.', 'Another lesson learned.'];
 export const doneLine = (n: number) => DONE_LINES[Math.abs(n) % DONE_LINES.length];

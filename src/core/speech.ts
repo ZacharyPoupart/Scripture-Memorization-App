@@ -23,7 +23,7 @@ export function wordsMatch(expected: string, heard: string): boolean {
 
 export function tokenizeSpeech(transcript: string): string[] {
   return transcript
-    .split(/\s+/)
+    .split(/\s+|[—–]+|-{2,}/) // a dash joining two words parts them, as in the verse (v1.87.3)
     .map(normalizeWord)
     .filter(Boolean);
 }
