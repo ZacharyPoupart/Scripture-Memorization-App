@@ -5,6 +5,8 @@ Add notes for the next release under **Unreleased**; `npm run release -- patch|m
 
 ## [Unreleased]
 
+## [1.87.3] - 2026-12-28
+
 ### Changed
 - A review session saves its coins for the end: the result card after each verse no longer counts coins, and the session's total counts up on the summary, which also shows when you close a session with the × (even after a single verse).
 - The line after a counted review "Well struck." is now "Well done, faithful one."
